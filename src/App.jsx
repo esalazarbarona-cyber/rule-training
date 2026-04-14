@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@supabase/supabase-js";
+import logoImg from "./assets/logo.png";
 
 const sb = createClient(
   "https://vpaselncxhpvgqqpmzgm.supabase.co",
@@ -92,13 +93,7 @@ function ErrBox({msg}){return <div style={{background:"#e6394611",border:`1px so
 // LOGO
 function Logo({size=1}){
   return(
-    <div style={{display:"flex",alignItems:"center",gap:8*size}}>
-      <div style={{width:32*size,height:32*size,background:C.red,borderRadius:4,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:900,color:C.white,fontSize:14*size,letterSpacing:-1}}>RT</div>
-      <div>
-        <div style={{color:C.white,fontWeight:900,fontSize:14*size,letterSpacing:2,lineHeight:1}}>RULE</div>
-        <div style={{color:C.red,fontWeight:900,fontSize:10*size,letterSpacing:4,lineHeight:1}}>TRAINING</div>
-      </div>
-    </div>
+    <img src={logoImg} alt="Rule Training" style={{height:40*size,width:"auto",filter:"invert(1)",objectFit:"contain"}}/>
   );
 }
 
