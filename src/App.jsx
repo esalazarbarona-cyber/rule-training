@@ -118,83 +118,107 @@ function Layout({perfil,view,setView,onLogout,children}){
   const nav=isAlumno?[
     {id:"mi-perfil",icon:"👤",label:"Mi Membresía"},
     {id:"mi-rutina",icon:"💪",label:"Mi Rutina"},
-    {id:"mis-asistencias",icon:"📅",label:"Mis Asistencias"},
+    {id:"mis-asistencias",icon:"📅",label:"Asistencias"},
   ]:[
-    {id:"dashboard",icon:"◼",label:"Panel"},
-    {id:"alumnos",icon:"◼",label:"Alumnos"},
-    {id:"asistencia",icon:"◼",label:"Asistencia"},
-    {id:"rutinas",icon:"◼",label:"Rutinas"},
-    {id:"nutricion",icon:"◼",label:"Nutrición"},
-    ...(perfil.rol==="admin"?[{id:"pagos",icon:"◼",label:"Pagos"},{id:"usuarios",icon:"◼",label:"Usuarios"}]:[]),
+    {id:"dashboard",icon:"🏠",label:"Panel"},
+    {id:"alumnos",icon:"👥",label:"Alumnos"},
+    {id:"asistencia",icon:"📅",label:"Asistencia"},
+    {id:"rutinas",icon:"💪",label:"Rutinas"},
+    {id:"nutricion",icon:"🥗",label:"Nutrición"},
+    ...(perfil.rol==="admin"?[{id:"pagos",icon:"💰",label:"Pagos"},{id:"usuarios",icon:"🔑",label:"Usuarios"}]:[]),
   ];
 
-  const NavContent=()=>(
-    <>
-      <div style={{padding:"20px 16px 16px",borderBottom:`1px solid ${C.border}`}}>
-        <Logo/>
-        <div style={{display:"flex",alignItems:"center",gap:8,marginTop:14}}>
-          <div style={{width:32,height:32,borderRadius:6,background:C.red,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:900,color:C.white,fontSize:13,flexShrink:0}}>{perfil.nombre?.[0]}</div>
-          <div style={{overflow:"hidden",minWidth:0}}>
-            <div style={{color:C.white,fontSize:12,fontWeight:700,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{perfil.nombre}</div>
-            <Pill text={perfil.rol} color={rColor(perfil.rol)}/>
-          </div>
-        </div>
-      </div>
-      <nav style={{flex:1,padding:"10px 8px",display:"flex",flexDirection:"column",gap:2}}>
-        {nav.map(n=>{
-          const a=view===n.id;
-          return(
-            <button key={n.id} onClick={()=>{setView(n.id);setMenuOpen(false);}}
-              style={{background:a?C.red:"transparent",border:"none",borderRadius:6,padding:"10px 14px",color:a?C.white:C.gray,display:"flex",alignItems:"center",gap:10,cursor:"pointer",fontSize:12,fontWeight:a?700:400,textAlign:"left",letterSpacing:1,textTransform:"uppercase",width:"100%",fontFamily:"inherit"}}>
-              <div style={{width:6,height:6,borderRadius:"50%",background:a?C.white:C.grayDark,flexShrink:0}}/>
-              {n.label}
-            </button>
-          );
-        })}
-      </nav>
-      <div style={{padding:"10px 8px",borderTop:`1px solid ${C.border}`}}>
-        <button onClick={onLogout} style={{width:"100%",background:"transparent",border:`1px solid ${C.border}`,borderRadius:6,padding:"8px 12px",color:C.gray,cursor:"pointer",fontSize:11,letterSpacing:1,textTransform:"uppercase",fontFamily:"inherit"}}>← Salir</button>
-      </div>
-    </>
-  );
+  const goTo=(id)=>{ setView(id); setMenuOpen(false); };
 
   return(
     <div style={{minHeight:"100vh",background:C.bg,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
-      {/* Mobile top bar */}
-      <div style={{display:"none",position:"sticky",top:0,zIndex:100,background:C.surface,borderBottom:`1px solid ${C.border}`,padding:"12px 16px",alignItems:"center",justifyContent:"space-between",
-        // show on mobile via inline style trick
-        ...({display:"flex"}),
-      }} className="mobile-topbar">
-        <style>{`
-          @media(min-width:768px){.mobile-topbar{display:none!important}.desktop-sidebar{display:flex!important}.main-content{margin-left:0}}
-          @media(max-width:767px){.mobile-topbar{display:flex!important}.desktop-sidebar{display:none!important}}
-        `}</style>
+      <style>{`
+        @media(min-width:768px){
+          .mob-bar{display:none!important}
+          .desk-side{display:flex!important}
+        }
+        @media(max-width:767px){
+          .mob-bar{display:flex!important}
+          .desk-side{display:none!important}
+        }
+      `}</style>
+
+      {/* ── Barra superior móvil ── */}
+      <div className="mob-bar" style={{display:"none",position:"sticky",top:0,zIndex:100,background:C.surface,borderBottom:`1px solid ${C.border}`,padding:"10px 16px",alignItems:"center",justifyContent:"space-between"}}>
         <Logo/>
-        <button onClick={()=>setMenuOpen(!menuOpen)} style={{background:"none",border:`1px solid ${C.border}`,color:C.white,borderRadius:6,padding:"6px 12px",cursor:"pointer",fontSize:18,fontFamily:"inherit"}}>☰</button>
+        <div style={{display:"flex",alignItems:"center",gap:10}}>
+          <span style={{color:C.gray,fontSize:12}}>{perfil.nombre}</span>
+          <button onClick={()=>setMenuOpen(o=>!o)} style={{background:menuOpen?C.red:"transparent",border:`1px solid ${menuOpen?C.red:C.border}`,color:C.white,borderRadius:6,padding:"6px 12px",cursor:"pointer",fontSize:16,fontFamily:"inherit",lineHeight:1}}>☰</button>
+        </div>
       </div>
 
-      {/* Mobile drawer */}
+      {/* ── Drawer móvil ── */}
       {menuOpen&&(
         <div style={{position:"fixed",inset:0,zIndex:200,display:"flex"}}>
-          <div style={{width:240,background:C.surface,display:"flex",flexDirection:"column",height:"100%",overflowY:"auto"}}>
-            <div style={{padding:"12px 16px",borderBottom:`1px solid ${C.border}`,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          <div style={{width:"75%",maxWidth:260,background:C.surface,display:"flex",flexDirection:"column",height:"100%",overflowY:"auto",boxShadow:"4px 0 24px #000a"}}>
+            <div style={{padding:"14px 16px",borderBottom:`1px solid ${C.border}`,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
               <Logo/>
-              <button onClick={()=>setMenuOpen(false)} style={{background:"none",border:"none",color:C.gray,cursor:"pointer",fontSize:20,fontFamily:"inherit"}}>✕</button>
+              <button onClick={()=>setMenuOpen(false)} style={{background:"none",border:"none",color:C.gray,cursor:"pointer",fontSize:22,lineHeight:1}}>✕</button>
             </div>
-            <NavContent/>
+            <div style={{padding:"8px 10px",borderBottom:`1px solid ${C.border}`}}>
+              <div style={{display:"flex",alignItems:"center",gap:8}}>
+                <div style={{width:30,height:30,borderRadius:6,background:C.red,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:900,color:C.white,fontSize:12}}>{perfil.nombre?.[0]}</div>
+                <div>
+                  <div style={{color:C.white,fontSize:12,fontWeight:700}}>{perfil.nombre}</div>
+                  <Pill text={perfil.rol} color={rColor(perfil.rol)}/>
+                </div>
+              </div>
+            </div>
+            <nav style={{flex:1,padding:"8px 8px",display:"flex",flexDirection:"column",gap:2}}>
+              {nav.map(n=>{
+                const a=view===n.id;
+                return(
+                  <button key={n.id} onClick={()=>goTo(n.id)}
+                    style={{background:a?C.red:"transparent",border:"none",borderRadius:6,padding:"12px 14px",color:a?C.white:C.gray,display:"flex",alignItems:"center",gap:12,cursor:"pointer",fontSize:14,fontWeight:a?700:400,textAlign:"left",width:"100%",fontFamily:"inherit"}}>
+                    <span style={{fontSize:16}}>{n.icon}</span>{n.label}
+                  </button>
+                );
+              })}
+            </nav>
+            <div style={{padding:"10px 8px",borderTop:`1px solid ${C.border}`}}>
+              <button onClick={()=>{onLogout();setMenuOpen(false);}} style={{width:"100%",background:"transparent",border:`1px solid ${C.border}`,borderRadius:6,padding:"10px",color:C.gray,cursor:"pointer",fontSize:13,fontFamily:"inherit"}}>← Cerrar sesión</button>
+            </div>
           </div>
-          <div style={{flex:1,background:"#00000088"}} onClick={()=>setMenuOpen(false)}/>
+          <div style={{flex:1,background:"#000000aa"}} onClick={()=>setMenuOpen(false)}/>
         </div>
       )}
 
       <div style={{display:"flex"}}>
-        {/* Desktop sidebar */}
-        <div className="desktop-sidebar" style={{display:"none",width:210,background:C.surface,borderRight:`1px solid ${C.border}`,flexDirection:"column",flexShrink:0,position:"sticky",top:0,height:"100vh",overflowY:"auto"}}>
-          <NavContent/>
+        {/* ── Sidebar desktop ── */}
+        <div className="desk-side" style={{display:"none",width:200,background:C.surface,borderRight:`1px solid ${C.border}`,flexDirection:"column",flexShrink:0,position:"sticky",top:0,height:"100vh",overflowY:"auto"}}>
+          <div style={{padding:"18px 16px 14px",borderBottom:`1px solid ${C.border}`}}>
+            <Logo/>
+            <div style={{display:"flex",alignItems:"center",gap:8,marginTop:12}}>
+              <div style={{width:30,height:30,borderRadius:6,background:C.red,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:900,color:C.white,fontSize:12,flexShrink:0}}>{perfil.nombre?.[0]}</div>
+              <div style={{overflow:"hidden",minWidth:0}}>
+                <div style={{color:C.white,fontSize:11,fontWeight:700,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{perfil.nombre}</div>
+                <Pill text={perfil.rol} color={rColor(perfil.rol)}/>
+              </div>
+            </div>
+          </div>
+          <nav style={{flex:1,padding:"8px 6px",display:"flex",flexDirection:"column",gap:2}}>
+            {nav.map(n=>{
+              const a=view===n.id;
+              return(
+                <button key={n.id} onClick={()=>goTo(n.id)}
+                  style={{background:a?C.red:"transparent",border:"none",borderRadius:6,padding:"9px 12px",color:a?C.white:C.gray,display:"flex",alignItems:"center",gap:8,cursor:"pointer",fontSize:12,fontWeight:a?700:400,textAlign:"left",width:"100%",fontFamily:"inherit"}}>
+                  <span style={{fontSize:14}}>{n.icon}</span>{n.label}
+                </button>
+              );
+            })}
+          </nav>
+          <div style={{padding:"8px 6px",borderTop:`1px solid ${C.border}`}}>
+            <button onClick={onLogout} style={{width:"100%",background:"transparent",border:`1px solid ${C.border}`,borderRadius:6,padding:"8px",color:C.gray,cursor:"pointer",fontSize:11,fontFamily:"inherit"}}>← Salir</button>
+          </div>
         </div>
 
-        {/* Main content */}
-        <div style={{flex:1,padding:"20px 16px",overflowY:"auto",maxWidth:"100%",boxSizing:"border-box"}}>
+        {/* ── Contenido principal ── */}
+        <div style={{flex:1,padding:"16px",overflowY:"auto",maxWidth:"100%",boxSizing:"border-box",minWidth:0}}>
           {children}
         </div>
       </div>
